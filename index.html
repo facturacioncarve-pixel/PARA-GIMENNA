@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#3d0c19" />
+  <meta name="description" content="Una historia romántica creada especialmente para ti, Gimenna." />
+  <title>Para ti, Gimenna ❤️</title>
+
+  <!-- Tipografías elegantes y modernas -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="view-home">
+  <!-- Lienzos ambientales: pétalos cayendo y corazones/confeti -->
+  <canvas id="petals-canvas" aria-hidden="true"></canvas>
+  <canvas id="celebration-canvas" aria-hidden="true"></canvas>
+
+  <!-- Destello luminoso para transiciones cinematográficas y celebración -->
+  <div id="screen-glow" class="screen-glow" aria-hidden="true"></div>
+
+  <!-- Notificación flotante para corazones sorpresa -->
+  <div id="secret-toast" class="secret-toast" role="status" aria-live="polite">
+    <span class="secret-toast-icon" aria-hidden="true">✨</span>
+    <span id="secret-toast-text"></span>
+  </div>
+
+  <!-- Barra superior de progreso sutil -->
+  <div class="top-progress" aria-hidden="true">
+    <div id="top-progress-bar" class="top-progress-bar"></div>
+  </div>
+
+  <!-- Barra flotante superior (solo visible dentro de un capítulo) -->
+  <nav id="chapter-nav" class="chapter-bar" aria-label="Navegar por capítulos">
+    <div class="chapter-bar-inner">
+      <button type="button" class="chapter-btn chapter-home-btn" data-home="true" aria-label="Volver al inicio">
+        <span class="cb-num">←</span><span class="cb-text">Capítulos</span>
+      </button>
+      <button type="button" class="chapter-btn" data-open-chapter="capitulo-1">
+        <span class="cb-num">I</span><span class="cb-text">El LIKE</span>
+      </button>
+      <button type="button" class="chapter-btn" data-open-chapter="capitulo-2">
+        <span class="cb-num">II</span><span class="cb-text">Tu número</span>
+      </button>
+      <button type="button" class="chapter-btn" data-open-chapter="capitulo-3">
+        <span class="cb-num">III</span><span class="cb-text">Salidas</span>
+      </button>
+      <button type="button" class="chapter-btn" data-open-chapter="capitulo-4">
+        <span class="cb-num">IV</span><span class="cb-text">Conexión</span>
+      </button>
+      <button type="button" class="chapter-btn" data-open-chapter="capitulo-5">
+        <span class="cb-num">V</span><span class="cb-text">Carta</span>
+      </button>
+      <span class="chapter-counter" aria-live="polite"><span id="chapter-current-num">01</span>/05</span>
+    </div>
+  </nav>
+
+  <!-- Audio principal (autorizado por el remitente en assets/cuando-tu-me-besas.mp3) -->
+  <audio id="bg-audio" preload="auto" loop>
+    <source src="assets/cuando-tu-me-besas.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Reproductor flotante elegante y compacto -->
+  <aside id="music-player" class="music-player" aria-label="Reproductor de música">
+    <button
+      id="music-toggle-btn"
+      class="music-play-btn"
+      type="button"
+      aria-label="Reproducir o pausar música"
+      title="Reproducir / Pausar"
+    >
+      <span class="eq-bars" aria-hidden="true">
+        <i></i><i></i><i></i><i></i>
+      </span>
+      <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M8 5.5v13l11-6.5z" />
+      </svg>
+    </button>
+
+    <button
+      id="music-expand-btn"
+      class="music-info-btn"
+      type="button"
+      aria-expanded="false"
+      aria-controls="music-drawer"
+    >
+      <span class="music-kicker">Nuestra canción</span>
+      <span class="music-title">Cuando Tú Me Besas</span>
+    </button>
+
+    <div id="music-drawer" class="music-drawer" hidden>
+      <div class="music-meta">
+        <p class="music-song-name">Cuando Tú Me Besas</p>
+        <p class="music-artist">El Bebeto · Versión Mariachi</p>
+      </div>
+
+      <div class="music-controls-row">
+        <button id="music-mute-btn" class="music-mini-btn" type="button" aria-label="Silenciar o activar sonido">
+          <svg class="icon-vol-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7" stroke-linecap="round" />
+            <path d="M18.8 5.5a9.5 9.5 0 0 1 0 13" stroke-linecap="round" />
+          </svg>
+          <svg class="icon-vol-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <path d="M22 9l-6 6M16 9l6 6" stroke-linecap="round" />
+          </svg>
+        </button>
+        <input
+          id="music-volume"
+          class="music-volume"
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value="0.72"
+          aria-label="Volumen"
+        />
+      </div>
+
+      <!-- Solo se muestra si assets/cuando-tu-me-besas.mp3 aún no fue colocado -->
+      <div id="music-fallback-note" class="music-fallback-note" hidden>
+        <p>Coloca el MP3 autorizado en <code>assets/cuando-tu-me-besas.mp3</code> o pruébalo ahora:</p>
+        <div class="music-fallback-actions">
+          <label class="music-load-label">
+            Elegir MP3
+            <input id="music-file-input" type="file" accept="audio/*" hidden />
+          </label>
+          <button id="ambient-synth-btn" type="button" class="music-synth-btn">
+            Melodía suave
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       PANTALLA PRINCIPAL: MENÚ DE CAPÍTULOS
+       ========================================================= -->
+  <header id="bienvenida" class="intro-screen home-hub" aria-label="Menú de capítulos">
+    <div class="intro-bg" aria-hidden="true"></div>
+    <div class="intro-vignette" aria-hidden="true"></div>
+    <div class="fairy-lights" aria-hidden="true"></div>
+    <div class="floating-hearts-layer" data-count="14" aria-hidden="true"></div>
+
+    <div class="hub-content">
+      <div class="intro-ornament hub-fade" aria-hidden="true">
+        <span class="orn-line"></span>
+        <span class="orn-heart">♥</span>
+        <span class="orn-line"></span>
+      </div>
+
+      <p class="hub-kicker hub-fade">Nuestra historia · Elige un capítulo</p>
+
+      <h1 class="hub-title hub-fade">
+        <span class="name-glow">GIMENNA</span>
+        <span class="name-heart" aria-label="corazón">❤️</span>
+      </h1>
+
+      <div class="chapters-grid" role="navigation" aria-label="Capítulos de nuestra historia">
+        <button type="button" class="hub-chapter-btn" data-open-chapter="capitulo-1">
+          <span class="hub-num">Capítulo I</span>
+          <span class="hub-btn-title">Todo comenzó con un LIKE ❤️</span>
+          <span class="hub-btn-sub">El primer paso de nuestra historia</span>
+          <span class="hub-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <button type="button" class="hub-chapter-btn" data-open-chapter="capitulo-2">
+          <span class="hub-num">Capítulo II</span>
+          <span class="hub-btn-title">Aquel primer número JAJAJA 💕</span>
+          <span class="hub-btn-sub">El error que nos hizo encontrarnos</span>
+          <span class="hub-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <button type="button" class="hub-chapter-btn" data-open-chapter="capitulo-3">
+          <span class="hub-num">Capítulo III</span>
+          <span class="hub-btn-title">Nuestras primeras salidas ✨</span>
+          <span class="hub-btn-sub">Momentos que me encanta compartir</span>
+          <span class="hub-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <button type="button" class="hub-chapter-btn" data-open-chapter="capitulo-4">
+          <span class="hub-num">Capítulo IV</span>
+          <span class="hub-btn-title">Una conexión diferente ❤️</span>
+          <span class="hub-btn-sub">Cuando el tiempo parece volar</span>
+          <span class="hub-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <button type="button" class="hub-chapter-btn hub-chapter-special" data-open-chapter="capitulo-5">
+          <span class="hub-num">Capítulo V</span>
+          <span class="hub-btn-title">Una carta para ti 💌</span>
+          <span class="hub-btn-sub">Abre el sobre cuando estés lista</span>
+          <span class="hub-arrow" aria-hidden="true">♥</span>
+        </button>
+      </div>
+
+      <p class="intro-hint hub-fade">Toca cualquier capítulo para empezar · La música iniciará automáticamente ♪</p>
+    </div>
+  </header>
+
+  <main id="historia" hidden>
+    <!-- =========================================================
+         CAPÍTULO 1: TODO COMENZÓ CON UN LIKE ❤️
+         ========================================================= -->
+    <section id="capitulo-1" class="chapter chapter-like" data-chapter="01">
+      <div class="ambient-glow glow-blush" aria-hidden="true"></div>
+      <div class="floating-hearts-layer subtle" data-count="7" aria-hidden="true"></div>
+
+      <div class="container">
+        <div class="chapter-header reveal">
+          <span class="chapter-eyebrow">Capítulo I</span>
+          <h2 class="chapter-title">Todo comenzó con un <span class="wine-italic">LIKE</span> ❤️</h2>
+          <div class="chapter-divider" aria-hidden="true"><span>✦</span></div>
+        </div>
+
+        <div class="like-layout">
+          <!-- Simulación elegante de app de citas -->
+          <div class="match-stage reveal" id="match-stage">
+            <div class="phone-frame-mini">
+              <div class="phone-notch" aria-hidden="true"></div>
+              <div class="app-topbar">
+                <span class="app-brand bumble-brand" aria-label="Bumble">
+                  <svg class="bumble-icon" viewBox="0 0 36 36" aria-hidden="true">
+                    <path d="M18 2.2c1.1 0 2.2.3 3.1.8l10.2 5.9c1.9 1.1 3.1 3.1 3.1 5.3v7.6c0 2.2-1.2 4.2-3.1 5.3l-10.2 5.9c-.9.5-2 .8-3.1.8s-2.2-.3-3.1-.8L4.7 27.1c-1.9-1.1-3.1-3.1-3.1-5.3v-7.6c0-2.2 1.2-4.2 3.1-5.3L14.9 3c.9-.5 2-.8 3.1-.8z" fill="#FFC629"/>
+                    <rect x="12.2" y="10.2" width="11.6" height="3.1" rx="1.55" fill="#231F20"/>
+                    <rect x="9.6" y="16.45" width="16.8" height="3.1" rx="1.55" fill="#231F20"/>
+                    <rect x="12.2" y="22.7" width="11.6" height="3.1" rx="1.55" fill="#231F20"/>
+                  </svg>
+                  <span class="bumble-word">bumble</span>
+                </span>
+                <span class="app-pill">Nuevo encuentro</span>
+              </div>
+
+              <!-- Vista 1: Tarjeta de perfil -->
+              <div class="profile-card" id="gimenna-card">
+                <div class="profile-art has-photo">
+                  <img
+                    src="assets/gimenna-perfil.jpg"
+                    alt="Foto de perfil de Gimenna"
+                    class="profile-photo-img"
+                  />
+                  <div class="profile-photo-scrim" aria-hidden="true"></div>
+                  <div class="profile-stamp-like" id="like-stamp" aria-hidden="true">LIKE ♥</div>
+                  <div class="profile-art-caption">
+                    <div class="profile-name-row">
+                      <h3>Gimenna</h3>
+                      <span class="verified-badge" title="Alguien muy especial" aria-hidden="true">✓</span>
+                    </div>
+                    <p class="profile-sub">El perfil que no pude pasar de largo</p>
+                  </div>
+                </div>
+
+                <div class="profile-actions">
+                  <button class="app-action-btn pass-btn" type="button" id="pass-playful-btn" aria-label="Pasar (solo broma)" title="No es opción 😉">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                      <path d="M18 6L6 18M6 6l12 12" />
+                    </svg>
+                  </button>
+                  <button class="app-action-btn like-btn pulse-heart-btn" type="button" id="trigger-like-btn" aria-label="Dar LIKE a Gimenna">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                    </svg>
+                  </button>
+                  <button class="app-action-btn star-btn" type="button" id="super-spark-btn" aria-label="Destello especial" title="¡Especial!">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 7.1-1.01L12 2z" />
+                    </svg>
+                  </button>
+                </div>
+                <p class="tap-hint" id="like-tap-hint">Toca el corazón para revivir el primer LIKE</p>
+              </div>
+
+              <!-- Vista 2: Animación de dos perfiles haciendo MATCH -->
+              <div class="match-overlay" id="match-overlay" aria-live="polite">
+                <div class="match-burst" aria-hidden="true"></div>
+                <svg class="bumble-icon match-bumble-badge" viewBox="0 0 36 36" aria-hidden="true">
+                  <path d="M18 2.2c1.1 0 2.2.3 3.1.8l10.2 5.9c1.9 1.1 3.1 3.1 3.1 5.3v7.6c0 2.2-1.2 4.2-3.1 5.3l-10.2 5.9c-.9.5-2 .8-3.1.8s-2.2-.3-3.1-.8L4.7 27.1c-1.9-1.1-3.1-3.1-3.1-5.3v-7.6c0-2.2 1.2-4.2 3.1-5.3L14.9 3c.9-.5 2-.8 3.1-.8z" fill="#FFC629"/>
+                  <rect x="12.2" y="10.2" width="11.6" height="3.1" rx="1.55" fill="#231F20"/>
+                  <rect x="9.6" y="16.45" width="16.8" height="3.1" rx="1.55" fill="#231F20"/>
+                  <rect x="12.2" y="22.7" width="11.6" height="3.1" rx="1.55" fill="#231F20"/>
+                </svg>
+                <p class="match-mini-top">Y entonces sucedió...</p>
+                <div class="match-avatars">
+                  <div class="match-avatar avatar-yo">
+                    <span>Yo</span>
+                  </div>
+                  <div class="match-heart-link" aria-hidden="true">❤️</div>
+                  <div class="match-avatar avatar-gimenna has-photo" aria-label="Gimenna">
+                    <img src="assets/gimenna-perfil.jpg" alt="Gimenna" />
+                  </div>
+                </div>
+                <p class="match-banner">¡IT'S A MATCH! ❤️</p>
+                <p class="match-sub">El inicio de nuestra historia</p>
+                <button class="replay-chip" id="replay-match-btn" type="button">
+                  ↺ Repetir el MATCH
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="story-card story-card-light reveal">
+            <p class="lead-name">Gimenna...</p>
+            <p>Todo empezó donde quizá ninguna de las dos lo imaginaba: en Bumble.</p>
+            <p>Apenas vi tu perfil me llamaste la atención; me pareciste muy bonita y atractiva, así que te di <strong class="wine-text">LIKE</strong> sin pensarlo mucho.</p>
+            <p>No sabía todo lo que iba a significar conocerte, solo quería hablar contigo.</p>
+            <p class="story-closing">Y entonces llegó ese <strong>MATCH</strong> que lo empezó todo.</p>
+
+            <div class="match-callout">
+              <span>¡IT'S A MATCH! ❤️</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chapter-next-wrap reveal">
+          <button type="button" class="btn-chapter-prev" data-home="true">← Capítulos</button>
+          <button type="button" class="btn-romantic btn-shimmer btn-chapter-next" data-open-chapter="capitulo-2">
+            <span class="btn-text">Siguiente: Aquel primer número 💕</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CAPÍTULO 2: AQUEL PRIMER NÚMERO JAJAJA 💕
+         ========================================================= -->
+    <section id="capitulo-2" class="chapter chapter-number" data-chapter="02">
+      <div class="ambient-glow glow-rose" aria-hidden="true"></div>
+      <div class="floating-hearts-layer subtle" data-count="6" aria-hidden="true"></div>
+
+      <div class="container">
+        <div class="chapter-header reveal">
+          <span class="chapter-eyebrow">Capítulo II</span>
+          <h2 class="chapter-title">Aquel primer número <span class="wine-italic">JAJAJA</span> 💕</h2>
+          <div class="chapter-divider" aria-hidden="true"><span>✦</span></div>
+        </div>
+
+        <div class="phones-story-grid">
+          <div class="story-card story-card-warm reveal">
+            <p>Después del MATCH bastó una plática breve para querer conocerte un poquito más.</p>
+            <p>Me pasaste tu número… aunque <strong class="wine-text">¡la primera vez me lo diste mal! JAJAJA.</strong></p>
+            <p>Por suerte lo corregiste y pudimos seguir hablando.</p>
+            <p class="story-closing">Qué curioso cómo un LIKE y un número corregido terminaron siendo el inicio de algo que hoy quiero cuidar.</p>
+          </div>
+
+          <!-- Ilustración interactiva de dos teléfonos intercambiando mensajes -->
+          <div class="phones-stage reveal" id="phones-stage">
+            <div class="dual-phones">
+              <!-- Teléfono 1 (Gimenna) -->
+              <div class="chat-phone phone-left">
+                <div class="chat-phone-header">
+                  <span class="chat-avatar">G</span>
+                  <div>
+                    <strong>Gimenna</strong>
+                    <small>en línea</small>
+                  </div>
+                </div>
+                <div class="chat-body">
+                  <div class="bubble bubble-out step-1">¡Te paso mi número para hablar mejor!</div>
+                  <div class="bubble bubble-out bubble-number step-2">
+                    <span class="blurred-num">••• ••• ••••</span>
+                    <small class="tiny-tag">Primer intento</small>
+                  </div>
+                  <div class="bubble bubble-out bubble-highlight step-4" id="oops-bubble">
+                    Creo que te pasé mal mi número JAJAJA 😂
+                  </div>
+                </div>
+              </div>
+
+              <!-- Puente de corazón animado entre ambos teléfonos -->
+              <div class="phones-connector" aria-hidden="true">
+                <span class="connector-dot"></span>
+                <span class="connector-heart">💕</span>
+                <span class="connector-dot"></span>
+              </div>
+
+              <!-- Teléfono 2 (Yo) -->
+              <div class="chat-phone phone-right">
+                <div class="chat-phone-header">
+                  <span class="chat-avatar yo">Yo</span>
+                  <div>
+                    <strong>Chat contigo</strong>
+                    <small>mensaje nuevo</small>
+                  </div>
+                </div>
+                <div class="chat-body">
+                  <div class="bubble bubble-in step-3">Creo que ese número no era... 😅</div>
+                  <div class="bubble bubble-out step-5">¡Jajaja ahora sí, ya corregido!</div>
+                  <div class="bubble bubble-in bubble-sweet step-6">¡Ahora sí te encontré! ❤️</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cita destacada animada debajo de los teléfonos -->
+            <div class="number-highlight-card" id="number-highlight-card">
+              <div class="floating-oops-heart" aria-hidden="true">❤️</div>
+              <p class="oops-quote">“Pero lo importante es que sí logramos encontrarnos. ❤️”</p>
+              <button class="replay-chip dark-chip" id="replay-chat-btn" type="button">
+                ↺ Ver la escena de nuevo
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Captura real de los primeros mensajes -->
+        <div class="first-chat-keepsake reveal">
+          <div class="keepsake-label">
+            <span class="chapter-eyebrow">Un recuerdo real</span>
+            <h3>Nuestros primeros mensajes 💕</h3>
+            <p>Después de corregir el número… así nos saludamos por primera vez.</p>
+          </div>
+          <button
+            type="button"
+            class="keepsake-phone-card"
+            id="first-chat-preview"
+            aria-label="Ver en grande la captura de nuestros primeros mensajes"
+          >
+            <img
+              src="assets/primeros-mensajes.jpg"
+              alt="Captura de nuestros primeros mensajes por WhatsApp después de corregir el número"
+              loading="lazy"
+            />
+            <span class="keepsake-zoom-hint">Toca para verla en grande 🔍</span>
+          </button>
+        </div>
+
+        <div class="chapter-next-wrap reveal">
+          <button type="button" class="btn-chapter-prev" data-open-chapter="capitulo-1">← Capítulo I</button>
+          <button type="button" class="btn-chapter-prev" data-home="true">Capítulos</button>
+          <button type="button" class="btn-romantic btn-shimmer btn-chapter-next" data-open-chapter="capitulo-3">
+            <span class="btn-text">Siguiente: Nuestras primeras salidas ✨</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CAPÍTULO 3: NUESTRAS PRIMERAS SALIDAS ✨
+         ========================================================= -->
+    <section id="capitulo-3" class="chapter chapter-dates" data-chapter="03">
+      <div class="chapter-bg bg-sunset" aria-hidden="true"></div>
+      <div class="chapter-overlay overlay-sunset" aria-hidden="true"></div>
+      <div class="fairy-lights soft" aria-hidden="true"></div>
+
+      <div class="container">
+        <div class="chapter-header light-text reveal">
+          <span class="chapter-eyebrow gold-eyebrow">Capítulo III</span>
+          <h2 class="chapter-title">Nuestras primeras <span class="gold-italic">salidas</span> ✨</h2>
+          <div class="chapter-divider light" aria-hidden="true"><span>✦</span></div>
+        </div>
+
+        <div class="story-card story-card-glass reveal centered-prose">
+          <p>Después de hablar llegaron nuestras primeras salidas, y me encanta lo que hemos ido construyendo.</p>
+          <p>Cada risa, cada plática y cada momento sencillo a tu lado tiene un significado muy bonito para mí.</p>
+          <p class="story-closing">Me gusta ser simplemente nosotras y descubrir en cada salida lo especial que eres.</p>
+        </div>
+
+        <!-- Galería preparada para fotografías reales (con arte decorativo honesto si aún no se cargan) -->
+        <div class="polaroid-gallery reveal" aria-label="Galería para nuestras fotografías">
+          <article class="polaroid-card tilt-left has-real-photo" data-slot="0" data-custom-caption="true">
+            <div class="polaroid-photo-wrap">
+              <img
+                src="assets/foto-salida-1.jpg"
+                alt="La foto del camino que me mandaste antes de conocernos"
+                style="object-position: center 48%;"
+                loading="lazy"
+              />
+              <span class="decor-badge">Imagen decorativa</span>
+            </div>
+            <div class="polaroid-caption">
+              <span class="polaroid-title">Cada vez más cerca</span>
+              <span class="polaroid-sub">Cuando me mandaste esta foto supe que cada vez estaba más cerca el momento de conocerte… y no sabes lo nerviosa que me sentía. ❤️</span>
+            </div>
+          </article>
+
+          <article class="polaroid-card tilt-center has-real-photo" data-slot="1" data-custom-caption="true">
+            <div class="polaroid-photo-wrap">
+              <img
+                src="assets/foto-salida-2.jpg"
+                alt="Las flores de nuestra segunda cita"
+                style="object-position: center 44%;"
+                loading="lazy"
+              />
+              <span class="decor-badge">Imagen decorativa</span>
+            </div>
+            <div class="polaroid-caption">
+              <span class="polaroid-title">Flores para ti</span>
+              <span class="polaroid-sub">Las flores de nuestra segunda cita… un detalle bonito para alguien aún más bonita. 🌸</span>
+            </div>
+          </article>
+
+          <article class="polaroid-card tilt-right has-real-photo" data-slot="2" data-custom-caption="true">
+            <div class="polaroid-photo-wrap">
+              <img
+                src="assets/foto-salida-3.jpg"
+                alt="Nuestra única foto juntas hasta ahora"
+                style="object-position: center 38%;"
+                loading="lazy"
+              />
+              <span class="decor-badge">Imagen decorativa</span>
+            </div>
+            <div class="polaroid-caption">
+              <span class="polaroid-title">Nuestra primera foto</span>
+              <span class="polaroid-sub">La única foto que tenemos juntas por ahora… pero mi favorita, y la primera de muchísimas más que nos faltan. ❤️</span>
+            </div>
+          </article>
+        </div>
+
+        <p class="gallery-note reveal">
+          ✨ Nuestras primeras fotos… y todas las que nos faltan por tomarnos juntas. ❤️
+        </p>
+
+        <div class="chapter-next-wrap reveal">
+          <button type="button" class="btn-chapter-prev light" data-open-chapter="capitulo-2">← Capítulo II</button>
+          <button type="button" class="btn-chapter-prev light" data-home="true">Capítulos</button>
+          <button type="button" class="btn-romantic btn-shimmer btn-chapter-next" data-open-chapter="capitulo-4">
+            <span class="btn-text">Siguiente: Una conexión diferente ❤️</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CAPÍTULO 4: UNA CONEXIÓN DIFERENTE ❤️
+         ========================================================= -->
+    <section id="capitulo-4" class="chapter chapter-connection" data-chapter="04">
+      <div class="chapter-bg bg-starry" aria-hidden="true"></div>
+      <div class="chapter-overlay overlay-starry" aria-hidden="true"></div>
+      <div class="twinkle-stars" id="twinkle-stars" aria-hidden="true"></div>
+      <div class="glowing-hearts-bg" aria-hidden="true"></div>
+
+      <div class="container narrow">
+        <div class="chapter-header light-text reveal">
+          <span class="chapter-eyebrow gold-eyebrow">Capítulo IV</span>
+          <h2 class="chapter-title">Una conexión <span class="gold-italic">diferente</span> ❤️</h2>
+          <div class="chapter-divider light" aria-hidden="true"><span>✦</span></div>
+        </div>
+
+        <div class="connection-prose reveal">
+          <p class="conn-lead">No sé cómo explicarlo, pero contigo se siente diferente...</p>
+          <p>Llevamos poco tiempo conociéndonos, y aun así se siente como si fueran meses, incluso años.</p>
+          <p>Me encanta nuestra química, la confianza que ha crecido y lo natural que fluye todo cuando estamos juntas.</p>
+          <p class="conn-emphasis">Quiero seguir conociéndote y ver hasta dónde nos lleva esto, porque si así se siente el inicio, me emociona lo que podemos vivir juntas.</p>
+        </div>
+
+        <blockquote class="star-quote reveal">
+          <span class="quote-spark" aria-hidden="true">✦</span>
+          <p>Hay conexiones que no necesitan años para sentirse especiales.</p>
+          <span class="quote-spark" aria-hidden="true">✦</span>
+        </blockquote>
+
+        <div class="chapter-next-wrap reveal">
+          <button type="button" class="btn-chapter-prev light" data-open-chapter="capitulo-3">← Capítulo III</button>
+          <button type="button" class="btn-chapter-prev light" data-home="true">Capítulos</button>
+          <button type="button" class="btn-romantic btn-shimmer btn-chapter-next" data-open-chapter="capitulo-5">
+            <span class="btn-text">Siguiente: Una carta para ti 💌</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CAPÍTULO 5: UNA CARTA PARA TI 💌
+         ========================================================= -->
+    <section id="capitulo-5" class="chapter chapter-letter" data-chapter="05">
+      <div class="ambient-glow glow-gold" aria-hidden="true"></div>
+      <div class="floating-hearts-layer subtle" data-count="7" aria-hidden="true"></div>
+
+      <div class="container narrow">
+        <div class="chapter-header reveal">
+          <span class="chapter-eyebrow">Capítulo V</span>
+          <h2 class="chapter-title">Una carta <span class="wine-italic">para ti</span> 💌</h2>
+          <div class="chapter-divider" aria-hidden="true"><span>✦</span></div>
+        </div>
+
+        <p class="envelope-instruction reveal" id="envelope-instruction">
+          Toca el sobre sellado para abrir mi carta ✨
+        </p>
+
+        <!-- Sobre elegante interactivo -->
+        <div class="envelope-stage reveal" id="envelope-stage">
+          <button
+            id="envelope-trigger"
+            class="envelope"
+            type="button"
+            aria-expanded="false"
+            aria-controls="letter-paper"
+            aria-label="Abrir la carta para Gimenna"
+          >
+            <span class="env-back" aria-hidden="true"></span>
+            <span class="env-sheet-peek" aria-hidden="true">
+              <span class="peek-title">Para Gimenna</span>
+              <span class="peek-lines"></span>
+            </span>
+            <span class="env-front-left" aria-hidden="true"></span>
+            <span class="env-front-right" aria-hidden="true"></span>
+            <span class="env-front-bottom" aria-hidden="true"></span>
+            <span class="env-flap" aria-hidden="true"></span>
+            <span class="wax-seal" aria-hidden="true">
+              <span class="wax-heart">♥</span>
+            </span>
+          </button>
+
+          <!-- Papel de la carta con efecto de escritura -->
+          <article id="letter-paper" class="letter-paper" aria-live="polite" hidden>
+            <div class="letter-top-ornament" aria-hidden="true">❦</div>
+            <div class="letter-body" id="letter-typed-content"></div>
+            <span class="typing-cursor" id="typing-cursor" aria-hidden="true">|</span>
+
+            <div class="letter-footer">
+              <button id="skip-typing-btn" class="skip-typing-btn" type="button">
+                Mostrar toda la carta
+              </button>
+
+              <div id="letter-cta-wrap" class="letter-cta-wrap" hidden>
+                <a href="#capitulo-6" id="to-question-btn" class="btn-romantic btn-shimmer">
+                  <span class="btn-text">DESCUBRE LO QUE QUIERO PREGUNTARTE ❤️</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="chapter-next-wrap reveal">
+          <button type="button" class="btn-chapter-prev" data-open-chapter="capitulo-4">← Capítulo IV</button>
+          <button type="button" id="reveal-question-btn" class="btn-romantic btn-shimmer btn-chapter-next">
+            <span class="btn-text">DESCUBRE LO QUE QUIERO PREGUNTARTE ❤️</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CAPÍTULO 6: LA GRAN PREGUNTA 💍
+         ========================================================= -->
+    <section id="capitulo-6" class="chapter chapter-proposal" data-chapter="06">
+      <div class="chapter-bg bg-proposal" aria-hidden="true"></div>
+      <div class="chapter-overlay overlay-proposal" aria-hidden="true"></div>
+      <div class="fairy-lights gold-heavy" aria-hidden="true"></div>
+      <div class="floating-hearts-layer dense" data-count="16" aria-hidden="true"></div>
+
+      <div class="container proposal-container">
+        <!-- Escenario principal de la pregunta -->
+        <div id="proposal-stage" class="proposal-stage">
+          <div class="proposal-halo" aria-hidden="true"></div>
+
+          <!-- Corazón grande central -->
+          <div class="grand-heart-wrap" id="grand-heart-wrap" aria-hidden="true">
+            <svg class="grand-heart-svg" viewBox="0 0 200 185">
+              <defs>
+                <linearGradient id="wineGoldHeart" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f7b2c4" />
+                  <stop offset="35%" stop-color="#c93656" />
+                  <stop offset="75%" stop-color="#7a1530" />
+                  <stop offset="100%" stop-color="#e5bd73" />
+                </linearGradient>
+                <filter id="softGlowHeart">
+                  <feGaussianBlur stdDeviation="5" result="coloredBlur" />
+                  <feMerge>
+                    <feMergeNode in="coloredBlur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              <path
+                d="M100 172 C95 168 18 116 18 62 C18 30 43 10 70 10 C86 10 95 19 100 28 C105 19 114 10 130 10 C157 10 182 30 182 62 C182 116 105 168 100 172 Z"
+                fill="url(#wineGoldHeart)"
+                stroke="rgba(255,232,188,0.85)"
+                stroke-width="2"
+                filter="url(#softGlowHeart)"
+              />
+            </svg>
+            <span class="grand-heart-ring ring-1"></span>
+            <span class="grand-heart-ring ring-2"></span>
+          </div>
+
+          <p class="prop-step prop-name" id="prop-name">GIMENNA...</p>
+
+          <p class="prop-step prop-prelude" id="prop-prelude">
+            Desde aquel primer LIKE hasta este momento, hay algo que quiero preguntarte...
+          </p>
+
+          <div class="prop-pause-dots" id="prop-pause-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+
+          <h2 class="prop-step prop-question" id="prop-question">
+            ¿QUIERES SER MI NOVIA?
+          </h2>
+
+          <div class="prop-step prop-buttons" id="prop-buttons">
+            <button id="btn-yes" class="btn-yes btn-shimmer" type="button">
+              ¡SÍ, QUIERO! ❤️
+            </button>
+            <button id="btn-think" class="btn-think" type="button">
+              NECESITO PENSARLO 🥺
+            </button>
+          </div>
+
+          <button id="replay-proposal-btn" class="replay-chip subtle-light" type="button">
+            ↺ Revivir el momento
+          </button>
+        </div>
+
+        <!-- Estado de celebración: ¡SÍ, QUIERO! -->
+        <div id="celebration-view" class="celebration-view" hidden aria-live="polite">
+          <!-- Dos corazones uniéndose -->
+          <div class="uniting-hearts" aria-hidden="true">
+            <span class="u-heart u-left">♥</span>
+            <span class="u-spark">✨</span>
+            <span class="u-heart u-right">♥</span>
+            <span class="u-merged">💖</span>
+          </div>
+
+          <h2 class="celeb-title">¡¡¡SABÍA QUE DIRÍAS QUE SÍ!!! ❤️</h2>
+
+          <div class="celeb-card">
+            <p class="celeb-lead">Gimenna, gracias por empezar esta historia conmigo.</p>
+            <p>Prometo dar lo mejor de mí para construir algo bonito, sincero y especial contigo.</p>
+            <p>Quiero seguir sumando risas, citas, abrazos, besos y recuerdos a tu lado.</p>
+            <p class="celeb-highlight">HOY COMIENZA ALGO MUY BONITO PARA NOSOTRAS.</p>
+            <p class="celeb-love">TE QUIERO, GIMENNA. ❤️</p>
+          </div>
+
+          <div class="final-heart-beat" aria-hidden="true">❤️</div>
+
+          <p class="final-tagline">
+            Nuestro MATCH fue el comienzo... ahora escribamos nuestra historia juntas.
+          </p>
+
+          <div class="celeb-actions">
+            <button id="more-confetti-btn" class="btn-romantic btn-shimmer" type="button">
+              Más corazones y rosas ✨
+            </button>
+            <button id="back-to-top-btn" class="replay-chip subtle-light" type="button">
+              Volver al inicio
+            </button>
+          </div>
+        </div>
+
+        <!-- Estado respetuoso y tierno: NECESITO PENSARLO -->
+        <div id="think-view" class="think-view" hidden aria-live="polite">
+          <div class="think-card">
+            <div class="think-heart" aria-hidden="true">💗</div>
+            <h3 id="think-headline" class="think-headline">
+              Está bien, Gimenna. Las cosas bonitas también merecen su tiempo. ❤️
+            </h3>
+            <p id="think-subtext" class="think-subtext">
+              Lo importante es que sepas lo especial que eres para mí.
+            </p>
+            <div class="think-actions">
+              <button id="think-next-msg-btn" class="replay-chip" type="button">
+                Otro mensajito para ti 💌
+              </button>
+              <button id="back-to-question-btn" class="btn-romantic btn-shimmer" type="button">
+                Volver a la pregunta ❤️
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer" hidden>
+    <p>Hecho con todo mi cariño exclusivamente para <strong>Gimenna</strong> ❤️</p>
+  </footer>
+
+  <!-- Lightbox para ver fotografías de la galería en grande -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada" hidden>
+    <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Cerrar">×</button>
+    <figure class="lightbox-figure">
+      <img id="lightbox-img" src="" alt="" />
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

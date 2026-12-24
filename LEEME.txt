@@ -1,0 +1,37 @@
+==============================================================
+  PARA TI, GIMENNA ❤️ — GUÍA RÁPIDA DE PERSONALIZACIÓN
+==============================================================
+
+1. AGREGAR NUESTRA CANCIÓN (MP3 autorizado)
+   - Consigue el archivo MP3 autorizado de:
+     "Cuando Tú Me Besas" - El Bebeto (Versión Mariachi)
+   - Cámbiale el nombre a: cuando-tu-me-besas.mp3
+   - Guárdalo dentro de la carpeta: para-gimenna/assets/
+   - Ruta final: para-gimenna/assets/cuando-tu-me-besas.mp3
+   - ¡Listo! Empezará a sonar automáticamente cuando Gimenna
+     presione "COMENZAR NUESTRA HISTORIA" y no se reiniciará
+     al cambiar de capítulo.
+
+2. AGREGAR FOTOGRAFÍAS REALES DE SUS SALIDAS (Opcional)
+   - Guarda hasta 3 fotos dentro de para-gimenna/assets/ con
+     estos nombres exactos:
+       • foto-salida-1.jpg
+       • foto-salida-2.jpg
+       • foto-salida-3.jpg
+   - La página las detecta y reemplaza automáticamente las
+     imágenes decorativas (también puedes probarlas en vivo
+     con el botón "Probar fotos desde aquí" dentro del Cap. 3).
+
+3. PUBLICARLA PARA COMPARTIR EL ENLACE CON GIMENNA
+   - Opción más rápida y gratuita: Netlify Drop
+     https://app.netlify.com/drop
+     Solo arrastra la carpeta completa "para-gimenna" y te dará
+     un enlace listo para enviar por WhatsApp o Instagram.
+   - También funciona perfecto en GitHub Pages o Vercel.
+
+4. ARCHIVOS DEL PROYECTO
+   - index.html  -> Estructura y textos de toda la historia
+   - style.css   -> Paleta, tipografías, efectos y diseño responsive
+   - script.js   -> Música, animaciones, sobre, MATCH y pregunta
+   - assets/     -> Imágenes decorativas, tus fotos y la canción
+==============================================================
